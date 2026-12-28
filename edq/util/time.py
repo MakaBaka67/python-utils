@@ -191,7 +191,7 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
 
         # Floats are assumed to be epoch seconds.
         if (isinstance(value, float)):
-            value = int(1000 * value)
+            return Timestamp(int(1000 * value))
 
         # At this point, we only want to be dealing with strings or ints.
         if (not isinstance(value, (int, str))):
@@ -206,7 +206,7 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
 
             # Check for digit or float strings.
             if (re.match(r'^\d+\.\d+$', value) is not None):
-                value = int(1000 * float(value))
+                return Timestamp(int(1000 * float(value)))
             elif (re.match(r'^\d+$', value) is not None):
                 value = int(value)
 
