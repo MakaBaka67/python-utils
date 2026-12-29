@@ -166,8 +166,8 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
         """
         Try to parse a timestamp out of a value.
         Empty values will get zero timestamps.
-        Purely digit strings will be converted to ints and treated as UNIX times.
-        Floats will be considered UNIX epoch seconds and converted to milliseconds.
+        Integers and integer strings use their absolute value to infer UNIX time units.
+        Floats and decimal strings are UNIX epoch seconds, converted to milliseconds.
         Other strings will be attempted to be parsed with datetime.fromisoformat().
 
         If a value, but not a timezone, was parsed,
@@ -205,20 +205,20 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
                 return Timestamp(0)
 
             # Check for digit or float strings.
-            if (re.match(r'^\d+\.\d+$', value) is not None):
+            if (re.match(r'^-?\d+\.\d+$', value) is not None):
                 return Timestamp(int(1000 * float(value)))
-            elif (re.match(r'^\d+$', value) is not None):
+            elif (re.match(r'^-?\d+$', value) is not None):
                 value = int(value)
 
         if (isinstance(value, int)):
-		    # Use reasonable thresholds to guess the units of the value (sec, msec, usec, nsec).
-            if (value < UNIXTIME_THRESHOLD_SECS):
+            magnitude = abs(value)
+            if (magnitude < UNIXTIME_THRESHOLD_SECS):
                 # Time is in seconds.
                 return Timestamp(value * 1000)
-            elif (value < UNIXTIME_THRESHOLD_MSECS):
+            elif (magnitude < UNIXTIME_THRESHOLD_MSECS):
                 # Time is in milliseconds.
                 return Timestamp(value)
-            elif (value < UNIXTIME_THRESHOLD_USECS):
+            elif (magnitude < UNIXTIME_THRESHOLD_USECS):
                 # Time is in microseconds.
                 return Timestamp(value / 1000)
             else:
