@@ -166,8 +166,8 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
         """
         Try to parse a timestamp out of a value.
         Empty values will get zero timestamps.
-        Integers and integer strings use their absolute value to infer UNIX time units.
-        Floats and decimal strings are UNIX epoch seconds, converted to milliseconds.
+        Purely digit strings will be converted to ints and treated as UNIX times.
+        Floats will be considered UNIX epoch seconds and converted to milliseconds.
         Other strings will be attempted to be parsed with datetime.fromisoformat().
 
         If a value, but not a timezone, was parsed,
@@ -211,6 +211,7 @@ class Timestamp(int, edq.util.serial.PODConverter):  # type: ignore[misc]
                 value = int(value)
 
         if (isinstance(value, int)):
+		    # Use reasonable thresholds to guess the units of the value (sec, msec, usec, nsec).
             magnitude = abs(value)
             if (magnitude < UNIXTIME_THRESHOLD_SECS):
                 # Time is in seconds.

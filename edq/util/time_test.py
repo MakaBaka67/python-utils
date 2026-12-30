@@ -207,6 +207,11 @@ class TestTime(edq.testing.unittest.BaseTest):
                 None,
             ),
             (
+                -123,
+                edq.util.time.Timestamp(-123000),
+                None,
+            ),
+            (
                 1230000000,
                 edq.util.time.Timestamp(1230000000000),
                 None,
@@ -218,11 +223,21 @@ class TestTime(edq.testing.unittest.BaseTest):
                 edq.util.time.Timestamp(1230000000000),
                 None,
             ),
+            (
+                -1230000000000,
+                edq.util.time.Timestamp(-1230000000000),
+                None,
+            ),
 
             # Int - USecs
             (
                 1230000000000000,
                 edq.util.time.Timestamp(1230000000000),
+                None,
+            ),
+            (
+                -1230000000000000,
+                edq.util.time.Timestamp(-1230000000000),
                 None,
             ),
 
@@ -232,11 +247,21 @@ class TestTime(edq.testing.unittest.BaseTest):
                 edq.util.time.Timestamp(1230000000000),
                 None,
             ),
+            (
+                -1230000000000000000,
+                edq.util.time.Timestamp(-1230000000000),
+                None,
+            ),
 
             # Int - String
             (
                 '1230000000',
                 edq.util.time.Timestamp(1230000000000),
+                None,
+            ),
+            (
+                '-1230000000',
+                edq.util.time.Timestamp(-1230000000000),
                 None,
             ),
 
@@ -259,6 +284,11 @@ class TestTime(edq.testing.unittest.BaseTest):
             (
                 '1.5',
                 edq.util.time.Timestamp(1500),
+                None,
+            ),
+            (
+                '-1.5',
+                edq.util.time.Timestamp(-1500),
                 None,
             ),
             (
@@ -343,20 +373,6 @@ class TestTime(edq.testing.unittest.BaseTest):
                     self.fail(f"Did not get expected error: '{error_substring}'.")
 
                 self.assertEqual(expected, actual)
-
-    def test_timestamp_guess_negative(self) -> None:
-        """ Negative integers use the same unit thresholds as positive ones. """
-
-        for (value, expected) in [
-                (-123, -123000),
-                (-10000000000, -10000000000),
-                (-10000000000000, -10000000000),
-                (-10000000000000000, -10000000000),
-                (-1.25, -1250),
-                ]:
-            for raw in (value, str(value)):
-                with self.subTest(value = raw):
-                    self.assertEqual(edq.util.time.Timestamp(expected), edq.util.time.Timestamp.guess(raw))
 
     def test_timestamp_deserialization(self) -> None:
         """ Test deserializing timestamps. """
